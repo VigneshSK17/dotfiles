@@ -75,6 +75,8 @@ alias glp='git log --pretty=format:"%C(yellow)%h%Creset - %C(green)%an%Creset, %
 alias antlr4='java -Xmx500M -cp "$HOME/Downloads//antlr-4.13.2-complete.jar:$CLASSPATH" org.antlr.v4.Tool'
 alias grun='java -Xmx500M -cp "$HOME/Downloads/antlr-4.13.2-complete.jar:./build:$CLASSPATH" org.antlr.v4.gui.TestRig'
 
+alias sshmac='mosh --bind-server=ssh --server=/opt/homebrew/bin/mosh-server mac'
+
 # End of zshrc
 
 eval "$(starship init zsh)"
