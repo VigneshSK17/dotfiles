@@ -1,0 +1,5 @@
+.DS_Store
+
+# Deleted and auto-synced skills
+/skills/.trash/
+/skills/synced/
