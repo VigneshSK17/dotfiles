@@ -1,0 +1,9 @@
+
+[profiles]
+
+[profiles.default]
+scheme = "tonalSpot"
+theme = "wallpaper"
+
+[profiles.default.workspaceBar]
+reserveLayoutSpace = true

@@ -2,13 +2,12 @@
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "google-chrome",
   "title": "Google Chrome",
-  "description": "Search open tabs, bookmarks and history in Google Chrome.",
+  "description": "Search Google Chrome tabs, bookmarks and history across profiles, switch to open tabs, and open new, incognito or guest windows.",
   "icon": "chrome-icon.png",
   "author": "Codely",
   "contributors": [
     "bromanko",
     "crisboarna",
-    "andreaselia",
     "rtyke",
     "KarolRe",
     "Aiee",
@@ -20,15 +19,17 @@
     "drewbabel",
     "hayden_barnes",
     "pernielsentikaer",
-    "j3lte",
     "0xdhrv",
     "xmok",
     "hayk_safaryan",
     "alexi.build",
-    "oussama_moussaoui"
+    "oussama_moussaoui",
+    "kirill-markin"
   ],
   "pastContributors": [
-    "jonasengelmann"
+    "jonasengelmann",
+    "andreaselia",
+    "j3lte"
   ],
   "license": "MIT",
   "commands": [
@@ -125,6 +126,9 @@
         },
         "required": []
       },
+      "output": {
+        "type": "string"
+      },
       "confirmation": false
     },
     {
@@ -140,6 +144,9 @@
           }
         },
         "required": []
+      },
+      "output": {
+        "type": "string"
       },
       "confirmation": false
     },
@@ -157,12 +164,18 @@
         },
         "required": []
       },
+      "output": {
+        "type": "string"
+      },
       "confirmation": false
     },
     {
       "name": "open-current-in-guest",
       "title": "Open Current Tab in Guest",
       "description": "Open the current active tab's URL in a new Chrome Guest window.",
+      "output": {
+        "type": "string"
+      },
       "confirmation": false
     },
     {
@@ -203,12 +216,56 @@
           "query"
         ]
       },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "lastVisited": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "url",
+            "title",
+            "lastVisited"
+          ]
+        }
+      },
       "confirmation": false
     },
     {
       "name": "get-profiles",
       "title": "Get Profiles",
       "description": "Get all Chrome profiles.",
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "id"
+          ]
+        }
+      },
       "confirmation": false
     }
   ],
@@ -390,19 +447,19 @@
             {
               "id": 1,
               "title": "Raycast",
-              "lastVisited": 13383162423527348,
+              "lastVisited": "2025-02-04T17:07:03Z",
               "url": "https://www.raycast.com/"
             },
             {
               "id": 2,
               "title": "Google",
-              "lastVisited": 13383164857392104,
+              "lastVisited": "2025-02-04T17:47:37Z",
               "url": "https://www.google.com/"
             },
             {
               "id": 3,
               "title": "Reddit",
-              "lastVisited": 13383159901834568,
+              "lastVisited": "2025-02-04T16:25:01Z",
               "url": "https://www.reddit.com/"
             }
           ]

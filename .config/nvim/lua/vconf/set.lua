@@ -15,6 +15,18 @@ vim.opt.signcolumn = "yes:1"
 vim.opt.scrolloff = 8
 vim.opt.showcmd = true
 
+vim.opt.autoread = true
+vim.opt.updatetime = 1000
+
+vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "CursorHoldI", "TermLeave" }, {
+  group = vim.api.nvim_create_augroup("AutoReload", { clear = true }),
+  callback = function()
+    if vim.fn.getcmdwintype() == "" and not vim.api.nvim_get_mode().mode:match("^[crt!]") then
+      vim.cmd("checktime")
+    end
+  end,
+})
+
 vim.opt.swapfile = false
 vim.opt.backup = false
 vim.opt.undodir = os.getenv("HOME") .. "/.config/nvim/undodir"
