@@ -1,0 +1,26 @@
+.DS_Store
+
+# Credentials
+/.credentials.json
+
+# History and sessions
+/backups/
+/file-history/
+/history.jsonl
+/paste-cache/
+/projects/
+/session-env/
+/sessions/
+/shell-snapshots/
+/uploads/
+
+# Caches and runtime state
+/.last-cleanup
+/.last-update-result.json
+/cache/
+/cc-plugin-buddy/
+/downloads/
+/plugins/
+/rm-guard/
+/state/
+/telemetry/

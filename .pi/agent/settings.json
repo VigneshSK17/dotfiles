@@ -1,0 +1,17 @@
+{
+  "lastChangelogVersion": "1.10.0",
+  "theme": "dark",
+  "defaultProvider": "claude-bridge",
+  "defaultModel": "claude-opus-5-5",
+  "defaultThinkingLevel": "medium",
+  "packages": [
+    "npm:pi-stop",
+    "npm:@plannotator/pi-extension",
+    "npm:pi-msg-queue",
+    "npm:pi-skills-mention",
+    "npm:pi-clear",
+    "npm:@jordyvanvorselen/pi-interactive-subagents",
+    "npm:pi-claude-bridge"
+  ],
+  "deviceId": "ea97d9eb-d50c-493f-80b4-017c805e5236"
+}

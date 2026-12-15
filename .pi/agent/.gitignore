@@ -1,0 +1,18 @@
+.DS_Store
+
+# Credentials
+/auth.json
+
+# Sessions, caches and installs
+/bin/
+/claude-bridge/
+/git/
+/install/
+/models-store.json
+/sessions/
+
+# Keep only the extension list
+/npm/*
+!/npm/package.json
+
+*.collie-backup
