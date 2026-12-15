@@ -1,0 +1,49 @@
+{
+  "dmsWindowsFloatingSeeded": [
+    "niri"
+  ],
+  "configVersion": 42,
+  "fontFamily": "IosevkaTerm Nerd Font Mono",
+  "monoFontFamily": "IosevkaTerm Nerd Font Mono",
+  "barConfigs": [
+    {
+      "id": "default",
+      "name": "Main Bar",
+      "enabled": true,
+      "position": 0,
+      "screenPreferences": [
+        "all"
+      ],
+      "showOnLastDisplay": true,
+      "leftWidgets": [
+        "workspaceSwitcher",
+        "focusedWindow"
+      ],
+      "centerWidgets": [
+        "clock"
+      ],
+      "rightWidgets": [
+        "systemTray",
+        "clipboard",
+        "memUsage",
+        "cpuUsage",
+        "notificationButton",
+        "battery",
+        "controlCenterButton"
+      ],
+      "noBackground": false,
+      "widgetStyle": "segments",
+      "innerPadding": 0,
+      "spacing": 2,
+      "widgetPadding": 4,
+      "fontScale": 0.9,
+      "iconScale": 0.8,
+      "squareCorners": true,
+      "borderEnabled": false,
+      "shadowIntensity": 0,
+      "followInterfaceStyle": false,
+      "transparency": 0
+    }
+  ],
+  "barElevationEnabled": false
+}
