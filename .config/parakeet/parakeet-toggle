@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+app_dir="$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")"
+state="${XDG_RUNTIME_DIR}/parakeet-toggle"
+wav="$state/recording.wav"
+pid_file="$state/recorder.pid"
+id_file="$state/notification.id"
+marker="$state/transcribing"
+
+notify() {
+  local id=""
+  [[ -r $id_file ]] && id="$(<"$id_file")"
+  if [[ $id =~ ^[0-9]+$ ]]; then
+    notify-send -a Parakeet -r "$id" "$@" || true
+  else
+    notify-send -a Parakeet "$@" || true
+  fi
+}
+
+recorder_alive() {
+  local pid="$1"
+  [[ $pid =~ ^[0-9]+$ ]] || return 1
+  [[ "$(cat "/proc/$pid/comm" 2>/dev/null)" == pw-record ]] || return 1
+  { tr '\0' '\n' <"/proc/$pid/cmdline" | grep -xF -- "$wav" >/dev/null; } 2>/dev/null
+}
+
+transcribe_wav_to_text() {
+  local model="$app_dir/models/parakeet-tdt-0.6b-v2-int8"
+  local libs="${LD_LIBRARY_PATH:-}"
+  [[ -d $app_dir/lib ]] && libs="$app_dir/lib${libs:+:$libs}"
+  LD_LIBRARY_PATH="$libs" "$app_dir/bin/sherpa-onnx-offline" \
+    --encoder="$model/encoder.int8.onnx" \
+    --decoder="$model/decoder.int8.onnx" \
+    --joiner="$model/joiner.int8.onnx" \
+    --tokens="$model/tokens.txt" \
+    --model-type=nemo_transducer \
+    --num-threads=8 \
+    "$1" 2>"$state/last-run.log" | python3 -I -c '
+import json
+import sys
+
+decoder = json.JSONDecoder()
+text = ""
+for line in sys.stdin.buffer.read().decode("utf-8", "replace").splitlines():
+    start = line.find("{")
+    if start < 0:
+        continue
+    try:
+        value = decoder.raw_decode(line[start:])[0]
+    except ValueError:
+        continue
+    if isinstance(value, dict) and isinstance(value.get("text"), str):
+        text = value["text"]
+sys.stdout.buffer.write(text.strip().encode("utf-8"))
+'
+}
+
+start_recording() {
+  rm -f -- "$wav" "$pid_file" "$id_file"
+  env --default-signal=INT,QUIT setsid pw-record --rate 16000 --channels 1 --format s16 "$wav" \
+    </dev/null >/dev/null 2>&1 9>&- &
+  local pid=$!
+  local _
+  for _ in {1..20}; do
+    recorder_alive "$pid" && break
+    sleep 0.05
+  done
+  if ! recorder_alive "$pid"; then
+    kill "$pid" 2>/dev/null || true
+    rm -f -- "$wav"
+    notify -u critical "Recording failed"
+    exit 1
+  fi
+  printf '%s\n' "$pid" >"$pid_file"
+  local id
+  id="$(notify-send -a Parakeet -p "🎙 Recording…")" || id=""
+  printf '%s\n' "$id" >"$id_file"
+}
+
+stop_and_transcribe() {
+  local pid="$1"
+  trap 'rm -f -- "$wav" "$pid_file" "$marker"' EXIT
+  trap 'exit 130' INT TERM HUP
+  : >"$marker"
+  exec 9>&-
+
+  kill -INT "$pid" 2>/dev/null || true
+  local _
+  for _ in {1..100}; do
+    recorder_alive "$pid" || break
+    sleep 0.05
+  done
+  if recorder_alive "$pid"; then
+    kill -KILL "$pid" 2>/dev/null || true
+  fi
+
+  notify "Transcribing…"
+
+  local text
+  text="$(transcribe_wav_to_text "$wav")" || text=""
+  if [[ -z $text ]]; then
+    notify -u critical "Transcription failed"
+    return
+  fi
+  if ! printf %s "$text" | wl-copy --type text/plain >/dev/null 2>&1; then
+    notify -u critical "Copy to clipboard failed"
+    return
+  fi
+  notify -- "✅ Copied to clipboard" "${text:0:80}"
+}
+
+mkdir -p -m 700 -- "$state"
+exec 9>"$state/toggle.lock"
+flock 9
+
+if [[ -e $marker ]]; then
+  notify-send -a Parakeet "Still transcribing…" || true
+  exit 0
+fi
+
+pid=""
+[[ -r $pid_file ]] && pid="$(<"$pid_file")"
+
+if recorder_alive "$pid"; then
+  stop_and_transcribe "$pid"
+else
+  start_recording
+fi
