@@ -7,6 +7,7 @@ wav="$state/recording.wav"
 pid_file="$state/recorder.pid"
 id_file="$state/notification.id"
 marker="$state/transcribing"
+hotwords_score=3
 
 notify() {
   local id=""
@@ -25,7 +26,7 @@ recorder_alive() {
   { tr '\0' '\n' <"/proc/$pid/cmdline" | grep -xF -- "$wav" >/dev/null; } 2>/dev/null
 }
 
-transcribe_wav_to_text() {
+run_engine() {
   local model="$app_dir/models/parakeet-tdt-0.6b-v2-int8"
   local libs="${LD_LIBRARY_PATH:-}"
   [[ -d $app_dir/lib ]] && libs="$app_dir/lib${libs:+:$libs}"
@@ -36,7 +37,7 @@ transcribe_wav_to_text() {
     --tokens="$model/tokens.txt" \
     --model-type=nemo_transducer \
     --num-threads=8 \
-    "$1" 2>"$state/last-run.log" | python3 -I -c '
+    "$@" 2>>"$state/last-run.log" | python3 -I -c '
 import json
 import sys
 
@@ -54,6 +55,26 @@ for line in sys.stdin.buffer.read().decode("utf-8", "replace").splitlines():
         text = value["text"]
 sys.stdout.buffer.write(text.strip().encode("utf-8"))
 '
+}
+
+transcribe_wav_to_text() {
+  : >"$state/last-run.log"
+  local text plain
+  if "$app_dir/hotwords.py" build "$state" 2>>"$state/last-run.log" \
+    && text="$(run_engine \
+      --decoding-method=modified_beam_search \
+      --modeling-unit=bpe \
+      --bpe-vocab="$state/bpe.vocab" \
+      --hotwords-file="$state/hotwords.txt" \
+      --hotwords-score="$hotwords_score" \
+      "$1")"; then
+    if "$app_dir/hotwords.py" suspect <<<"$text" 2>/dev/null && plain="$(run_engine "$1")" && [[ -z $plain ]]; then
+      return
+    fi
+    printf %s "$text"
+    return
+  fi
+  run_engine "$1"
 }
 
 start_recording() {

@@ -1,0 +1,8 @@
+# Words and names that Parakeet should prefer when it transcribes.
+# One word or phrase per line, spelled and capitalised as it should appear.
+# Lines that start with # are ignored.
+# After a change, run: ~/.config/parakeet/hotwords.py check
+
+niri
+Ghostty
+Vignesh
